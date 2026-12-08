@@ -28,6 +28,8 @@ extern "C" FRAMEWORK_EXPORT bool QueryInterface(
     /*[in]*/ const char* interface_name,
     /*[out]*/ void** iface);
 
+// Inherit this base virtually so all interface views of an object share
+// the same IBaseRef subobject.
 class IBaseRef {
  public:
   virtual ~IBaseRef() {}
@@ -35,7 +37,7 @@ class IBaseRef {
   virtual bool Release() const = 0;
 };
 
-class IBaseInterface : public IBaseRef {
+class IBaseInterface : public virtual IBaseRef {
  public:
   /**
    * @brief Query interface with name
@@ -53,7 +55,7 @@ class IBaseInterface : public IBaseRef {
   virtual unsigned int GetVersion() const = 0;
 };
 
-class ITask : public IBaseRef {
+class ITask : public virtual IBaseRef {
  public:
  /**
   * @brief Execute task
@@ -68,7 +70,7 @@ enum class ThreadPoolTaskRunnerMode {
 };
 
 #define TASK_RUNNER_NAME "ITaskRunnerV1"
-class ITaskRunner : public IBaseRef {
+class ITaskRunner : public virtual IBaseRef {
  public:
   virtual bool IsInCurrentThread() const = 0;
   virtual void PostTask(ITask* task) = 0;
@@ -119,7 +121,7 @@ using ThreadId = DWORD;
 using ThreadId = pid_t;
 #endif
 
-class IThread : public IBaseRef {
+class IThread : public virtual IBaseRef {
  public:
  /**
   * @brief Start thread

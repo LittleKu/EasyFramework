@@ -85,7 +85,7 @@ bool FrameworkImpl::QueryInterface(const char* interface_name,
   }
   if (std::string_view(interface_name) == FRAMEWORK_NAME) {
     AddRef();
-    *interface = this;
+    *interface = static_cast<IFramework*>(this);
     return true;
   }
   return false;

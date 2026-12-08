@@ -63,8 +63,10 @@ int main(int argc, char* argv[]) {
     auto query_interface = reinterpret_cast<decltype(&QueryInterface)>(
         base::GetFunctionPointerFromNativeLibrary(lib, "QueryInterface"));
     if (query_interface != nullptr) {
-      libef::ref_ptr<IFramework> framework = nullptr;
-      if (query_interface(FRAMEWORK_NAME, reinterpret_cast<void**>(framework.addressof()))) {
+      void* framework_interface = nullptr;
+      if (query_interface(FRAMEWORK_NAME, &framework_interface)) {
+        libef::ref_ptr<IFramework> framework;
+        framework.attach(static_cast<IFramework*>(framework_interface));
         framework->Initialize(instance, true);
         // Begin main loop
         {
@@ -83,19 +85,19 @@ int main(int argc, char* argv[]) {
 
         {
           libef::ref_ptr<IMessageLoop> message_loop = nullptr;
-          framework->CreateMessageLoop(
-              true, MessageLoopType::kMessageLoopTypeUI, message_loop.addressof());
-
-          libef::ref_ptr<ITaskRunner> task_runner = nullptr;
-          message_loop->QueryInterface(TASK_RUNNER_NAME,
-                                       reinterpret_cast<void**>(task_runner.addressof()));
-          task_runner->PostDelayedTask(
-              new TaskImpl(base::BindOnce(
-                  [](libef::ref_ptr<IMessageLoop> l) { l->Quit(); },
-                  libef::ref_ptr<IMessageLoop>(message_loop))),
-              5000ULL);
-
-          message_loop->Run();
+          void* runner_interface = nullptr;
+          if (framework->CreateMessageLoop(true, MessageLoopType::kMessageLoopTypeUI,
+                                           message_loop.addressof()) &&
+              message_loop->QueryInterface(TASK_RUNNER_NAME, &runner_interface)) {
+            libef::ref_ptr<ITaskRunner> task_runner;
+            task_runner.attach(static_cast<ITaskRunner*>(runner_interface));
+            task_runner->PostDelayedTask(
+                new TaskImpl(base::BindOnce(
+                    [](libef::ref_ptr<IMessageLoop> l) { l->Quit(); },
+                    libef::ref_ptr<IMessageLoop>(message_loop))),
+                5000ULL);
+            message_loop->Run();
+          }
         }
         framework->UnInitialize();
       }

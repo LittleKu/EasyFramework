@@ -45,7 +45,7 @@ bool MessageLoopImpl::QueryInterface(const char* interface_name,
   if (std::string_view(interface_name) == TASK_RUNNER_NAME) {
     auto* task_runner = new TaskRunnerImpl(task_queue_->task_runner());
     task_runner->AddRef();
-    *interface = task_runner;
+    *interface = static_cast<ITaskRunner*>(task_runner);
     return true;
   }
   return false;
