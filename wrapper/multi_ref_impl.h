@@ -1,3 +1,9 @@
+/**
+ * @file      : multi_ref_impl.h
+ * @author    : LittleKu<kklvzl@gmail.com>
+ * @date      : 2026-12-09 01:17:28
+ * @brief     : 
+ */
 #ifndef LIBEF_WRAPPER_MULTI_REF_IMPL_H_
 #define LIBEF_WRAPPER_MULTI_REF_IMPL_H_
 
