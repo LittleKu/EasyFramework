@@ -19,9 +19,6 @@
 #if BUILDFLAG(IS_WIN)
 #include "base/win/windows_types.h"
 using Instance = HINSTANCE;
-#elif BUILDFLAG(IS_LINUX)
-//TODO add linux header ?
-using Instance = void*;
 #endif
 
 #include <atomic>
@@ -58,8 +55,6 @@ class FrameworkImpl : public BaseRefImpl<IFramework> {
   SEQUENCE_CHECKER(thread_pool_sequence_checker_);
 #if BUILDFLAG(IS_WIN)
   Instance instance_{nullptr};
-#elif BUILDFLAG(IS_LINUX)
-
 #endif
   std::unique_ptr<base::AtExitManager> at_exit_manager_ = nullptr;
   mutable base::OnceCallback<void()> before_destruct_;

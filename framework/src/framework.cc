@@ -13,6 +13,7 @@
 #include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/task/thread_pool/thread_pool_instance.h"
+#include "build/build_config.h"
 
 #include <mutex>
 #include <string>
@@ -105,7 +106,9 @@ bool FrameworkImpl::Initialize(void* instance, bool create_thread_pool) {
   }
 
   at_exit_manager_ = std::make_unique<base::AtExitManager>();
+#if BUILDFLAG(IS_WIN)
   instance_ = reinterpret_cast<Instance>(instance);
+#endif
   if (create_thread_pool) {
     base::ThreadPoolInstance::CreateAndStartWithDefaultParams("Easy_Framework");
     DCHECK_CALLED_ON_VALID_SEQUENCE(thread_pool_sequence_checker_);
@@ -126,7 +129,9 @@ void FrameworkImpl::UnInitialize() {
       base::ThreadPoolInstance::Get()->Shutdown();
     }
     at_exit_manager_.reset();
+#if BUILDFLAG(IS_WIN)
     instance_ = nullptr;
+#endif
     at_exit_manager_in_use.clear(std::memory_order_release);
   }
 }
