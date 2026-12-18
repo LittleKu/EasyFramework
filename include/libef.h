@@ -37,6 +37,8 @@ class IBaseRef {
   virtual bool Release() const = 0;
 };
 
+// Inherit this base virtually so all interface views of an object share
+// the same IBaseInterface subobject.
 class IBaseInterface : public virtual IBaseRef {
  public:
   /**
@@ -86,7 +88,7 @@ enum class MessageLoopType {
   kMessageLoopTypeDefault,
 };
 
-class IMessageLoop : public IBaseInterface {
+class IMessageLoop : public virtual IBaseInterface {
  public:
  /**
   * @brief starting a message loop
@@ -167,7 +169,7 @@ class IThread : public virtual IBaseRef {
 
 #define FRAMEWORK_NAME "IFrameworkV1"
 #define FRAMEWORK_VERSION 1
-class IFramework : public IBaseInterface {
+class IFramework : public virtual IBaseInterface {
  public:
   /**
    * @brief Initialize this instance. If a previous instance is still running
