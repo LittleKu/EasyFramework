@@ -21,11 +21,17 @@ bool TaskRunnerImpl::IsInCurrentThread() const {
 }
 
 void TaskRunnerImpl::PostTask(ITask* task) {
+  if (task == nullptr) {
+    return;
+  }
   task_runner_->PostTask(
       FROM_HERE, base::BindOnce(&ITask::Run, scoped_refptr<ITask>(task)));
 }
 
 void TaskRunnerImpl::PostDelayedTask(ITask* task, unsigned long long delay_ms) {
+  if (task == nullptr) {
+    return;
+  }
   task_runner_->PostDelayedTask(
       FROM_HERE, base::BindOnce(&ITask::Run, scoped_refptr<ITask>(task)),
       base::Milliseconds(delay_ms));
